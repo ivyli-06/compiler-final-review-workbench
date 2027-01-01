@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>编译原理 期末考试复习工作台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <!-- 侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">CP</div>
+      <div>
+        <div class="brand-title">编译原理期末工作台</div>
+        <div class="brand-sub">中山大学软件工程学院</div>
+      </div>
+      <button class="sidebar-close" id="sidebar-close" aria-label="收起侧边栏" title="收起侧边栏">✕</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">备考指挥台</div>
+      <button class="nav-item active" data-view="dashboard"><span class="ico">◈</span>总览仪表盘</button>
+      <button class="nav-item" data-view="roadmap"><span class="ico">➜</span>逆向路线图</button>
+      <button class="nav-item" data-view="plan"><span class="ico">▦</span>每日复习计划</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">知识与工具</div>
+      <button class="nav-item" data-view="framework"><span class="ico">▤</span>知识框架 <em id="nav-progress"></em></button>
+      <button class="nav-item" data-view="formulas"><span class="ico">ƒ</span>公式与速查</button>
+      <button class="nav-item" data-view="lab"><span class="ico">⚗</span>交互推演实验室</button>
+      <button class="nav-item" data-view="notes"><span class="ico">✎</span>速记本</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">实战检验</div>
+      <button class="nav-item" data-view="quiz"><span class="ico">✓</span>刷题与错题本 <em id="nav-wrong"></em></button>
+      <button class="nav-item" data-view="exam"><span class="ico">⏱</span>全真模拟考</button>
+    </div>
+    <div class="sidebar-foot">
+      <button class="btn-ghost" id="btn-backup">导出备份</button>
+      <button class="btn-ghost" id="btn-restore">导入备份</button>
+      <input type="file" id="file-restore" accept=".json" hidden>
+    </div>
+  </aside>
+  <div class="sidebar-mask" id="sidebar-mask" aria-hidden="true"></div>
+
+  <!-- 主内容 -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <div class="crumb"><span id="crumb-title">总览仪表盘</span></div>
+      </div>
+      <div class="topbar-right">
+        <div class="countdown" id="countdown-box">
+          <span class="cd-label">距考试</span>
+          <strong id="cd-days">--</strong><span class="cd-unit">天</span>
+        </div>
+        <div class="score-pill">闭卷 <strong>50</strong> 分 / 60 分钟</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ========== 总览 ========== -->
+      <section class="view active" id="view-dashboard">
+        <div class="hero">
+          <div class="hero-main">
+            <h1>把 218 页总复习，压缩成 27 个考点</h1>
+            <p class="hero-desc">样卷 14 题 50 分，分析计算题占 29 分。先攻克步骤固定的正则、自动机与分析树，再扫清客观题。</p>
+            <div class="hero-actions">
+              <button class="btn-primary" data-goto="roadmap">查看逆向路线图 →</button>
+              <button class="btn-secondary" data-goto="lab">打开推演实验室</button>
+            </div>
+          </div>
+          <div class="hero-card">
+            <div class="hc-title">试卷结构 <span class="hint">练习题样卷</span></div>
+            <div id="exam-structure"></div>
+            <div class="hc-foot" id="course-info"></div>
+          </div>
+        </div>
+
+        <div class="stat-row" id="stat-row"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>六大模块进度</h2><span class="hint">建议复习时间占比</span></div>
+            <div id="module-progress"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>今日任务</h2><button class="btn-link" data-goto="plan">查看完整计划 →</button></div>
+            <div id="today-tasks"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>考前自查</h2></div>
+            <div id="self-check"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>复习建议</h2></div>
+            <div id="study-tips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 逆向路线 ========== -->
+      <section class="view" id="view-roadmap">
+        <div class="page-head">
+          <h1>逆向路线图</h1>
+          <p>按试卷分值倒推学习顺序。</p>
+        </div>
+        <div class="callout"><strong>先攻分析计算题：</strong>第 12、13、14 题共 29 分，分别考正则表达式与自动机、分析树与左递归、DFA 构造与最小化，步骤固定，可用实验室反复推演。</div>
+        <div id="roadmap-list"></div>
+      </section>
+
+      <!-- ========== 每日计划 ========== -->
+      <section class="view" id="view-plan">
+        <div class="page-head">
+          <h1>每日复习计划</h1>
+          <p>按天列出固定任务，勾选即记录。</p>
+        </div>
+        <div class="plan-bar">
+          <label>考试日期 <strong id="days-left">1 月 8 日</strong></label>
+          <label>倒计时 <strong id="plan-countdown">--</strong> 天</label>
+        </div>
+        <div id="plan-list"></div>
+      </section>
+
+      <!-- ========== 知识框架 ========== -->
+      <section class="view" id="view-framework">
+        <div class="page-head">
+          <h1>知识框架</h1>
+          <p>按六大模块列出考点、讲义出处与易错陷阱。</p>
+        </div>
+        <div class="toolbar">
+          <div class="fw-mode">
+            <button class="fw-mode-btn active" data-fw-mode="map">思维导图</button>
+            <button class="fw-mode-btn" data-fw-mode="list">考点列表</button>
+          </div>
+          <input type="search" id="fw-search" placeholder="搜索考点、关键词、讲义页码…">
+          <select id="fw-module"><option value="all">全部模块</option></select>
+          <select id="fw-level"><option value="all">全部掌握度</option><option value="0">未学</option><option value="1">模糊</option><option value="2">已掌握</option></select>
+          <div class="mastery-legend"><span class="lv0">未学</span><span class="lv1">模糊</span><span class="lv2">已掌握</span></div>
+        </div>
+        <div id="framework-map"></div>
+        <div id="framework-list" hidden></div>
+        <button id="fw-back-map" class="fw-back-map" hidden>← 返回思维导图</button>
+      </section>
+
+      <!-- ========== 公式速查 ========== -->
+      <section class="view" id="view-formulas">
+        <div class="page-head">
+          <h1>公式与速查</h1>
+          <p>按讲义核对的公式与速查表。</p>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="fm-search" placeholder="搜索公式、符号、讲义页码…">
+          <select id="fm-cat"><option value="all">全部分类</option></select>
+          <label class="chk"><input type="checkbox" id="fm-star-only"> 只看标星</label>
+        </div>
+        <div id="formula-list"></div>
+        <h2 class="sub-head">速查表</h2>
+        <div id="cheat-list"></div>
+      </section>
+
+      <!-- ========== 交互实验室 ========== -->
+      <section class="view" id="view-lab">
+        <div class="page-head">
+          <h1>交互推演实验室</h1>
+          <p>动手推演算法步骤，支持撤销重做。</p>
+        </div>
+        <div class="tabs" id="lab-tabs">
+          <button class="tab active" data-lab="automaton">自动机推演</button>
+          <button class="tab" data-lab="leftrec">左递归消除</button>
+          <button class="tab" data-lab="tree">分析树构造</button>
+          <button class="tab" data-lab="firstfollow">FIRST / FOLLOW</button>
+        </div>
+        <div id="lab-body"></div>
+      </section>
+
+      <!-- ========== 刷题 ========== -->
+      <section class="view" id="view-quiz">
+        <div class="page-head">
+          <h1>刷题与错题本</h1>
+          <p>客观题即时判分，主观题对照要点自评，答错自动收录。</p>
+        </div>
+        <div class="toolbar">
+          <select id="q-type"><option value="all">全部题型</option><option value="single">单选题</option><option value="judge">判断题</option><option value="fill">填空题</option><option value="short">简答题</option><option value="analysis">分析计算题</option></select>
+          <select id="q-module"><option value="all">全部模块</option></select>
+          <select id="q-source"><option value="all">全部来源</option><option value="讲义原题">讲义原题</option><option value="据讲义例题改编">据讲义例题改编</option><option value="自编">自编</option></select>
+          <label class="chk"><input type="checkbox" id="q-wrong-only"> 只看错题</label>
+          <button class="btn-secondary" id="btn-clear-wrong">清空错题本</button>
+          <span class="quiz-stat" id="quiz-stat"></span>
+        </div>
+        <div id="quiz-list"></div>
+      </section>
+
+      <!-- ========== 模拟考 ========== -->
+      <section class="view" id="view-exam">
+        <div class="page-head">
+          <h1>全真模拟考</h1>
+          <p>按练习题样卷结构抽题，限时 60 分钟。</p>
+        </div>
+        <div id="exam-start" class="card center-card">
+          <div class="big-num">60<small>分钟</small></div>
+          <p>闭卷，客观题自动判分，主观题按要点自评。</p>
+          <div class="exam-rules" id="exam-rules"></div>
+          <button class="btn-primary btn-lg" id="btn-start-exam">开始模拟考试</button>
+        </div>
+        <div id="exam-running" hidden>
+          <div class="exam-bar">
+            <span>剩余时间 <strong id="exam-timer">60:00</strong></span>
+            <span id="exam-progress-text">0 / 14 题已作答</span>
+            <button class="btn-primary" id="btn-submit-exam">交卷评分</button>
+          </div>
+          <div id="exam-paper"></div>
+        </div>
+        <div id="exam-result" hidden></div>
+      </section>
+
+      <!-- ========== 速记本 ========== -->
+      <section class="view" id="view-notes">
+        <div class="page-head">
+          <h1>速记本</h1>
+          <p>按考点用自己的话记录结论，能讲清楚才算掌握。</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>新建速记</h2></div>
+            <div class="form-row"><label>关联考点</label><select id="note-topic"></select></div>
+            <div class="form-row"><label>标题</label><input type="text" id="note-title" placeholder="例如：为什么子集构造要再做一次 ε-closure？"></div>
+            <div class="form-row"><label>内容</label><textarea id="note-body" rows="8" placeholder="用自己的话写结论、步骤、反例…"></textarea></div>
+            <button class="btn-primary" id="btn-add-note">保存速记</button>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>我的速记 <span id="note-count"></span></h2></div>
+            <div id="note-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="modal-title">提示</h3><button id="modal-close">✕</button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="lab.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
